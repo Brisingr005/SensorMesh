@@ -1,0 +1,4 @@
+upload/
+deployment-outputs.json
+*.zip
+__pycache__/

@@ -1,0 +1,88 @@
+# SENSORMESH — WINDOWS POWERSHELL
+# Run one numbered block at a time on your own lab network; start Pi services first.
+# No extra scanning tool is required. Open ports alone do not prove a vulnerability.
+
+# 1. Set the Pi and bait addresses; change BaitIP if COM7's Serial Monitor shows a different address.
+$PiIP = '10.81.232.111'
+$BaitIP = '10.81.232.38'
+$Base = "http://$BaitIP"
+$ErrorActionPreference = 'Stop'
+[System.Net.ServicePointManager]::Expect100Continue = $false
+
+# 2. Check whether Windows can reach the Pi SSH service.
+Test-NetConnection $PiIP -Port 22
+
+# 3. OPTIONAL: discover ping-responsive IPs on your project subnet; some devices may ignore ping.
+1..254 | ForEach-Object {
+    $Address = "10.81.232.$_"
+    $Probe = New-Object System.Net.NetworkInformation.Ping
+    try {
+        if ($Probe.Send($Address, 200).Status -eq 'Success') { $Address }
+    } catch { }
+    finally { $Probe.Dispose() }
+}
+
+# 4. Scan common ports on the selected bait; expected exposed management service is HTTP port 80.
+80,443,1883,5000,8080,8443,8883 | ForEach-Object {
+    $Port = $_
+    $Client = New-Object System.Net.Sockets.TcpClient
+    try {
+        $Attempt = $Client.BeginConnect($BaitIP, $Port, $null, $null)
+        if ($Attempt.AsyncWaitHandle.WaitOne(700)) {
+            $Client.EndConnect($Attempt)
+            "${BaitIP}:${Port} OPEN"
+        } else { "${BaitIP}:${Port} closed/filtered" }
+    } catch { "${BaitIP}:${Port} closed/filtered" }
+    finally { $Client.Dispose() }
+}
+
+# 5. Read baseline data and verify the selected device is the temperature-capable bait.
+$Before = Invoke-RestMethod "$Base/api/sensor" -TimeoutSec 5
+$Before | ConvertTo-Json -Depth 6
+if ($Before.device_id -ne 'bait-01') { throw 'This is not the expected bait device.' }
+if ($Before.firmware_version -ne 'midsem-bait-temp-v2') { throw 'Unexpected firmware; check the bait version before continuing.' }
+
+# 6. Read the Pi alert snapshot remotely; enter the Pi password only at the SSH prompt.
+ssh "aakanksh05@$PiIP" 'cd /home/aakanksh05/Desktop/SensorMesh && python3 -m json.tool alerts/latest_status.json'
+
+# 7. Inject flame=1 and temperature=45 C for 60 seconds using the bait's intentionally unauthenticated override endpoint.
+# For this false-alarm demo, first confirm both physical sensors report no flame.
+$Body = @{ flame = $true; temperature_c = 45; ttl_seconds = 60 } | ConvertTo-Json
+Invoke-RestMethod "$Base/api/override" -Method Post -ContentType 'application/json' -Body $Body -TimeoutSec 5
+
+# 8. Wait for new sensor pairs, then read the bait's reported values.
+Start-Sleep -Seconds 10
+Invoke-RestMethod "$Base/api/sensor" -TimeoutSec 5 | ConvertTo-Json -Depth 6
+
+# 9. Verify Pi classification and supporting readings; expect BREACH_ALERT if temperature disagreement persists.
+ssh "aakanksh05@$PiIP" 'cd /home/aakanksh05/Desktop/SensorMesh && python3 -m json.tool alerts/latest_status.json'
+
+# 10. Verify actual database inserts; sudo may ask for the Pi password separately.
+ssh -t "aakanksh05@$PiIP" 'sudo mariadb -e "SELECT * FROM sensormesh_midsem.bait ORDER BY sno DESC LIMIT 8; SELECT * FROM sensormesh_midsem.secure ORDER BY sno DESC LIMIT 8;"'
+
+# 11. Restore physical reporting immediately; the override also expires automatically after its TTL.
+Invoke-RestMethod "$Base/api/override/reset" -Method Post -ContentType 'application/json' -Body '{}' -TimeoutSec 5
+
+# 12. Allow the trend window and incident recovery period to settle, then verify normal status.
+Start-Sleep -Seconds 45
+ssh "aakanksh05@$PiIP" 'cd /home/aakanksh05/Desktop/SensorMesh && python3 -m json.tool alerts/latest_status.json'
+
+# 13. OPTIONAL SEPARATE TEST: override only flame for 60 seconds, leaving temperature physically measured.
+$Body = @{ flame = $true; ttl_seconds = 60 } | ConvertTo-Json
+Invoke-RestMethod "$Base/api/override" -Method Post -ContentType 'application/json' -Body $Body -TimeoutSec 5
+
+# 14. Wait for the 30-second persistent mismatch rule, then inspect the alert and its explanation.
+Start-Sleep -Seconds 35
+ssh "aakanksh05@$PiIP" 'cd /home/aakanksh05/Desktop/SensorMesh && python3 -m json.tool alerts/latest_status.json'
+
+# 15. End the optional flame-only test and restore actual sensor reporting.
+Invoke-RestMethod "$Base/api/override/reset" -Method Post -ContentType 'application/json' -Body '{}' -TimeoutSec 5
+
+# 16. Copy current reports and timelines from the Pi into a Windows folder for your demonstration evidence.
+$ReportFolder = Join-Path $env:USERPROFILE 'Desktop\SensorMesh-demo-reports'
+New-Item -ItemType Directory -Force -Path $ReportFolder | Out-Null
+scp -r "aakanksh05@${PiIP}:/home/aakanksh05/Desktop/SensorMesh/alerts" "$ReportFolder"
+
+# The override changes software-reported values, not physical measurements or arbitrary device code.
+# Attacker IP/request details remain unavailable until access-event collection is implemented.
+# Diagnostic values from bait are not independent proof; compare them with the secure ESP readings.

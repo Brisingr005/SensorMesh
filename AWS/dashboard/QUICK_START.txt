@@ -1,0 +1,35 @@
+SENSORMESH DASHBOARD — FINAL DEMO RELEASE 1.0
+
+1. LOCAL PREVIEW (Windows PowerShell)
+cd 'P:\Desktop\IoT\SensorMesh\AWS\dashboard'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Preview.ps1
+
+Open http://127.0.0.1:8080 and select Explore demo dashboard.
+You do not need a username/password for the explicit LOCAL demo-preview button.
+There is no fake password embedded in the source.
+
+2. AWS DEPLOYMENT (when your AWS CLI credentials are configured)
+cd 'P:\Desktop\IoT\SensorMesh\AWS\dashboard'
+aws sts get-caller-identity
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Deploy-AWS.ps1 -Region us-east-1
+
+This creates private S3 hosting, CloudFront HTTPS and a Cognito username user pool.
+It prints the dashboard URL and writes deployment-outputs.json.
+Account service restrictions may prevent provisioning; see README.md.
+
+3. CREATE THE DASHBOARD USER IN AWS
+python -m pip install boto3
+$outputs = Get-Content .\deployment-outputs.json -Raw | ConvertFrom-Json
+python .\Create-User.py --pool $outputs.UserPoolId --region $outputs.Region --username yourusername
+
+Type your chosen password at the hidden prompt, then open the printed HTTPS URL.
+The password is stored by Cognito, not in the dashboard files.
+Local demo bypass is disabled in the uploaded config.
+
+4. FUTURE PI CONNECTION
+The current dashboard intentionally uses demo data.
+Live Pi ingestion and server-side authenticated data APIs are the next integration stage.
+Read README.md before uploading real incident or sensor information.
+
+The ZIP contains the full project. Deploy only the public/upload web assets to S3,
+not the Pi credentials, ESP firmware, or the entire SensorMesh workspace.

@@ -1,0 +1,16 @@
+{
+  "stale_seconds": 10,
+  "pair_skew_seconds": 4,
+  "history_seconds": 120,
+  "trend_seconds": 30,
+  "trend_min_seconds": 15,
+  "trend_min_samples": 5,
+  "rise_delta_c": 1.0,
+  "rise_rate_c_min": 2.0,
+  "temperature_offset_c": 0.0,
+  "temperature_difference_c": 3.0,
+  "mismatch_seconds": 5,
+  "breach_wait_seconds": 30,
+  "min_pairs": 3,
+  "clear_seconds": 10
+}
