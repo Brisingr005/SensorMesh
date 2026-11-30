@@ -1,35 +1,33 @@
-SENSORMESH DASHBOARD — FINAL DEMO RELEASE 1.0
+SensorMesh dashboard 1.4
 
-1. LOCAL PREVIEW (Windows PowerShell)
-cd 'P:\Desktop\IoT\SensorMesh\AWS\dashboard'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-Preview.ps1
+AWS CloudShell, Bash
+Upload SensorMesh-Dashboard-v1.4.zip using Actions > Upload file.
+mkdir -p "$HOME/Desktop/SensorMesh"
+mv "$HOME/SensorMesh-Dashboard-v1.4.zip" "$HOME/Desktop/SensorMesh/"
+cd "$HOME/Desktop/SensorMesh"
+unzip -o SensorMesh-Dashboard-v1.4.zip
+pwsh -NoProfile -File ./Deploy-AWS.ps1 -Region us-east-1 -StackName sensormesh-dashboard
+jq -r '.WebsiteUrl' deployment-outputs.json
 
-Open http://127.0.0.1:8080 and select Explore demo dashboard.
-You do not need a username/password for the explicit LOCAL demo-preview button.
-There is no fake password embedded in the source.
+Use your existing region and stack name to keep your Cognito login.
+For a first installation:
+python3 Create-User.py --pool "$(jq -r .UserPoolId deployment-outputs.json)" --region "$(jq -r .Region deployment-outputs.json)" --username Admin
 
-2. AWS DEPLOYMENT (when your AWS CLI credentials are configured)
-cd 'P:\Desktop\IoT\SensorMesh\AWS\dashboard'
-aws sts get-caller-identity
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Deploy-AWS.ps1 -Region us-east-1
+Windows PowerShell, update the Pi worker:
+cd 'P:\Projects\SensorMesh'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Windows\Send-PiUpload.ps1 -PiAddress 10.209.26.111 -PiUser aakanksh05 -KnownHostAlias 10.81.232.111
 
-This creates private S3 hosting, CloudFront HTTPS and a Cognito username user pool.
-It prints the dashboard URL and writes deployment-outputs.json.
-Account service restrictions may prevent provisioning; see README.md.
+Pi terminal, after provisioning the worker identity and private/upload-worker.env:
+cd ~/Desktop/SensorMesh
+mkdir -p ~/.config/systemd/user
+install -m 644 upload-worker/current/sensormesh-upload.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable sensormesh-upload.service
+systemctl --user restart sensormesh-upload.service
+systemctl --user status sensormesh-upload.service --no-pager
+journalctl --user -u sensormesh-upload.service -n 15 --no-pager
 
-3. CREATE THE DASHBOARD USER IN AWS
-python -m pip install boto3
-$outputs = Get-Content .\deployment-outputs.json -Raw | ConvertFrom-Json
-python .\Create-User.py --pool $outputs.UserPoolId --region $outputs.Region --username yourusername
-
-Type your chosen password at the hidden prompt, then open the printed HTTPS URL.
-The password is stored by Cognito, not in the dashboard files.
-Local demo bypass is disabled in the uploaded config.
-
-4. FUTURE PI CONNECTION
-The current dashboard intentionally uses demo data.
-Live Pi ingestion and server-side authenticated data APIs are the next integration stage.
-Read README.md before uploading real incident or sensor information.
-
-The ZIP contains the full project. Deploy only the public/upload web assets to S3,
-not the Pi credentials, ESP firmware, or the entire SensorMesh workspace.
+For first-time credentials, systemd configuration, and the Region, UploadTable and PiWorkerPolicyArn outputs, see Pi/UPLOAD_WORKER.txt in the project.
+Live readings require the receiver, MariaDB, python3-pymysql and the detector writing ~/Desktop/SensorMesh/alerts/latest_status.json.
+For file evaluations, start the configured worker and submit your recording in Upload CSV/JSON.
+View on dashboard opens the completed evaluation. Return to live Pi switches back.

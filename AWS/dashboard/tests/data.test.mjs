@@ -1,9 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeDemo,scenarios,filterIncidents,csv,reportFor,escapeHtml} from '../public/data.mjs';
+import {fromJob,fromLive,deviceState,documentCsv,exportDocument} from '../public/data.mjs';
+import {waiting,overview,status} from '../public/views.mjs';
 import {CognitoAuth} from '../public/auth.mjs';
-test('every demo scenario uses the Pi nested device contract and valid series',()=>{for(const s of Object.keys(scenarios)){const d=makeDemo(s,1800000000000);assert.equal(d.history.length,61);assert.equal(d.snapshot.schema_version,1);assert.equal(d.snapshot.breach_confirmed,false);for(const r of ['secure','bait']){assert.equal(typeof d.snapshot.devices[r].latest.temperature_c,'number');assert.ok([0,1].includes(d.snapshot.devices[r].latest.flame));}assert.equal(d.snapshot.attribution.source_ip,null);}});
-test('fire and security can coexist; stale telemetry never marked fresh',()=>{const d=makeDemo('combined');assert.equal(d.snapshot.fire_alert,true);assert.equal(d.snapshot.security_alert,'BREACH_ALERT');assert.equal(makeDemo('offline').snapshot.devices.secure.fresh,false);assert.equal(makeDemo('normal').snapshot.status,'NORMAL');});
-test('incident filters and report exports retain evidence without invented IP',()=>{const d=makeDemo();assert.equal(filterIncidents(d.incidents,{status:'Active'}).length,1);assert.equal(filterIncidents(d.incidents,{query:'INC-013'})[0].device,'Protected');assert.equal(filterIncidents(d.incidents,{date:'1990-01-01'}).length,0);const report=reportFor(d.incidents[0],d.history);assert.equal(report.demo_data,true);assert.ok(report.readings.length>0);assert.equal(report.attribution.source_ip,null);});
-test('exports quote delimiters and neutralize spreadsheet formulas',()=>{assert.equal(csv([['a,b','="x"']]),'"a,b","\'=\"\"x\"\""');assert.equal(escapeHtml('<script>'), '&lt;script&gt;');});
-test('Cognito login uses username flow; challenges never create premature sessions',async()=>{const a=new CognitoAuth({region:'us-east-1',clientId:'1234567890abcdef'});let call;a.request=async(action,payload)=>{call={action,payload};return {ChallengeName:'NEW_PASSWORD_REQUIRED',Session:'challenge',ChallengeParameters:{USER_ID_FOR_SRP:'alice'}};};assert.equal(await a.login('alice','not-stored'),'NEW_PASSWORD_REQUIRED');assert.equal(a.session,null);assert.equal(call.payload.AuthFlow,'USER_PASSWORD_AUTH');assert.equal(call.payload.AuthParameters.USERNAME,'alice');a.request=async()=>({AuthenticationResult:{AccessToken:'token',ExpiresIn:3600}});assert.equal(await a.setInitialPassword('new'),'SIGNED_IN');assert.equal(a.session.username,'alice');await a.logout();assert.equal(a.session,null);});
+
+const iso='2026-03-08T06:20:00Z',now=Date.parse(iso);
+const rows=[{timestamp_utc:iso,device:'secure',temperature_c:-1.5,humidity_percent:55,flame:0}];
+const snapshot={computed_at:iso,status:'NORMAL',security_alert:'NONE',fire_alert:false,integrity:{score:0},
+  devices:{secure:{fresh:true,latest:{timestamp:now/1000,temperature_c:-1.5,humidity_percent:55,flame:0}}}};
+test('missing data, old data and an absent device stay distinguishable',()=>{
+  assert.equal(fromLive(null),null);
+  assert.equal(fromJob({status:'queued'}),null);
+  assert.match(waiting(''),/Waiting for Pi/);
+  assert.equal(deviceState(null,'pi',now),'Unknown');
+  const live=fromLive({snapshot,readings:rows});
+  assert.equal(deviceState(live,'secure',now),'Fresh');
+  assert.equal(deviceState(live,'secure',now+11000),'Stale');
+  assert.equal(deviceState(live,'pi',now+21000),'Stale');
+  assert.equal(deviceState(live,'bait',now),'No reading');
+  assert.equal((status(null).match(/>Offline</g) ?? []).length, 3);
+  const recent = new Date().toISOString();
+  const current = fromLive({snapshot:{...snapshot, computed_at:recent, devices:{secure:{
+    fresh:true, latest:{timestamp:Date.parse(recent)/1000,temperature_c:null,humidity_percent:null,flame:0}
+  }}}});
+  assert.equal((status(current).match(/>Online</g) ?? []).length, 2);
+  assert.equal((status(current).match(/>Offline</g) ?? []).length, 1);
+  assert.match(overview(live,live),/-1.5/);
+  assert.deepEqual(exportDocument(live).readings,rows);
+});
+test('completed historical recordings supply the displayed measurement and verdict',()=>{
+  const final={at:iso,status:'FIRE_ALERT',fire:true,security:'NONE',reasons:['Detector evidence'],score:0};
+  const result={end:iso,final,first_fire:final,transitions:[final],readings:rows};
+  const file=fromJob({status:'completed',job_id:'abc',file_name:'trial.csv',result});
+  assert.equal(file.final,final);
+  assert.equal(file.incidents.length,1);
+  assert.deepEqual(exportDocument(file).readings,rows);
+  assert.match(overview(file,null),/Detector evidence/);
+  assert.match(documentCsv({readings:rows}),/"-1.5"/);
+  assert.match(documentCsv({readings:rows,incidents:file.incidents}),/"incident"/);
+});
+test('Cognito requires username/password and completes the initial password challenge',async()=>{
+  const a=new CognitoAuth({region:'us-east-1',clientId:'1234567890abcdef'});let call;
+  a.request=async(action,payload)=>{call=payload;return {ChallengeName:'NEW_PASSWORD_REQUIRED',Session:'challenge'};};
+  assert.equal(await a.login('alice','example'),'NEW_PASSWORD_REQUIRED');
+  assert.equal(call.AuthParameters.USERNAME,'alice');assert.equal(a.session,null);
+  a.request=async()=>({AuthenticationResult:{AccessToken:'token',ExpiresIn:3600}});
+  assert.equal(await a.setInitialPassword('replacement'),'SIGNED_IN');
+});

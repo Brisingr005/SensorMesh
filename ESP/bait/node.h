@@ -47,11 +47,12 @@ class MidsemNode {
         if (s.dhtValid && now()-s.dhtAt<=10000) {
           doc["sensor_temperature_c_diagnostic"] = s.temperature;
         } else { doc["sensor_temperature_c_diagnostic"] = nullptr; }
-        doc["firmware_version"] = "midsem-bait-temp-v2";
+        doc["firmware_version"] = "bait-auth-v3";
         respond(200, doc);
       });
-      web_.on("/api/override", HTTP_POST, [this]() { overrideRequest(); });
+      web_.on("/api/override", HTTP_POST, [this]() { if (authorizedOperator()) overrideRequest(); });
       web_.on("/api/override/reset", HTTP_POST, [this]() {
+        if (!authorizedOperator()) return;
         overrideOn_ = false;
         pending_ = true;
         JsonDocument doc; doc["ok"] = true; doc["message"] = "Sensor reporting restored";
@@ -197,6 +198,15 @@ class MidsemNode {
   void error(int status, const char* message) {
     JsonDocument doc; doc["error"]=message; respond(status,doc);
   }
+  bool authorizedOperator() {
+    static_assert(sizeof(CONTROL_PASSWORD) >= 33, "Configure a separate random operator password in secrets.h");
+    if (web_.header("Authorization").startsWith("Digest ") &&
+        web_.authenticate("operator", CONTROL_PASSWORD)) return true;
+    web_.requestAuthentication(DIGEST_AUTH, "SensorMesh bait");
+    Serial.printf("bait access | source=%s | endpoint=%s | response=401\n",
+                  web_.client().remoteIP().toString().c_str(), web_.uri().c_str());
+    return false;
+  }
   void overrideRequest() {
     String raw=web_.arg("plain");
     if (raw.length()>256) { error(413,"Body too large"); return; }
@@ -228,7 +238,6 @@ class MidsemNode {
     }
     if (!hasFlame && !hasTemperature) { error(400,"Supply flame or temperature_c or both"); return; }
     if (ttl<1 || ttl>120) { error(400,"TTL must be 1..120"); return; }
-    // INTENTIONAL lab vulnerability: missing authentication/authorization.
     // This changes reporting only, not sensor sampling or firmware execution.
     // Each successful request replaces the previous override. Unspecified
     // channels follow their sensors. Invalid requests preserve the old state.

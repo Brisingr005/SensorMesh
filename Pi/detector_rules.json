@@ -12,5 +12,7 @@
   "mismatch_seconds": 5,
   "breach_wait_seconds": 30,
   "min_pairs": 3,
-  "clear_seconds": 10
+  "clear_seconds": 10,
+  "fuzzy_watch_score": 35,
+  "fuzzy_alert_score": 70
 }

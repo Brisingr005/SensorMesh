@@ -17,7 +17,7 @@ def sample(flames=(0, 0), rising=(False, False), offset=0, duration=40):
 class RulesTest(unittest.TestCase):
     def check(self, expected, **kw):
         data = sample(**kw)
-        result = analyze(data, data['secure'][-1]['timestamp'], DEFAULTS)
+        result = analyze(data, data['secure'][-1]['timestamp'], DEFAULTS, mode='baseline')
         self.assertEqual(result['status'], expected)
         self.assertFalse(result['breach_confirmed'])
         return result
@@ -73,7 +73,11 @@ class RulesTest(unittest.TestCase):
             normal = analyze(data, 1040, DEFAULTS)
             reports.save(normal, data, 1041)
             self.assertIsNotNone(reports.active)
-            reports.save(normal, data, 1051)
+            reports.save(normal, data, 1047)
+            self.assertIsNotNone(reports.active)  # Polling the same pair cannot prove recovery.
+            for seconds in (46, 52):
+                data = sample(duration=seconds)
+                reports.save(analyze(data, 1000+seconds, DEFAULTS), data, 1000+seconds)
             self.assertIsNone(reports.active)
             self.assertEqual(json.loads((path/(identifier+'.json')).read_text())['outcome'], 'Readings returned to normal')
 

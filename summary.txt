@@ -1,0 +1,73 @@
+SensorMesh
+IoT fire monitoring and detection of falsified sensor readings
+
+SensorMesh uses two ESP32 boards to answer two questions about the same
+environment: is there evidence of a fire, and are the reported readings
+consistent? One board is a protected reference. The other is a bait device
+whose reported values an authorized operator can change during a trial.
+Each board has its own physical sensors.
+
+How a reading reaches the dashboard
+-----------------------------------
+Protected ESP32 + DHT22 + flame sensor -- HTTPS --> Raspberry Pi 4B
+Bait ESP32      + DHT22 + flame sensor -- HTTP  --> Raspberry Pi 4B
+Raspberry Pi 4B -- processed readings and findings --> AWS dashboard (Mumbai)
+
+Each DHT22 measures temperature and relative humidity on GPIO15. The digital
+flame sensor uses GPIO2: 0 means clear and 1 means flame detected. The ESPs
+send readings over Wi-Fi about every 2.5 seconds. They use separate device
+tokens. The protected ESP verifies the Pi's TLS certificate and accepts no
+incoming management requests.
+
+The Pi authenticates each sender, validates the message and checks its sequence
+number. It timestamps accepted samples and stores them in the secure and bait
+tables of the sensormesh_midsem MariaDB database. A disconnected DHT22 can
+leave temperature and humidity blank while the board still sends valid flame
+readings. The dashboard can therefore show an online device with a missing
+measurement.
+
+How the Pi makes a decision
+---------------------------
+The Pi compares readings that are at most 10 seconds old and at most 4 seconds
+apart by default. It estimates how fast each temperature is changing over a
+30-second window. These tolerances allow for ordinary differences in sampling
+time and sensor response.
+
+If both sensors detect flame, the Pi raises a fire alert immediately. If only
+one detects flame but both temperatures are rising steadily, it also raises a
+fire alert. If both temperatures rise while both flame sensors are clear, it
+reports a heating warning.
+
+For data integrity, a Sugeno fuzzy model combines three observations: the
+temperature gap after calibration, the difference in temperature trends, and
+how long the flame readings have disagreed. Its 0-100 score measures support
+for the configured rules. A score of 35 is the default watch threshold. A
+score of at least 70 plus persistent paired evidence triggers a breach alert.
+A visible discrepancy can trigger a watch earlier. The Pi can report fire and
+an integrity alert together. A breach alert identifies suspected falsification;
+establishing the cause or the operator's identity requires additional evidence.
+
+What a trial looks like
+-----------------------
+Start SensorMesh on the Pi and wait for fresh readings from both boards. From
+Windows, an operator first scans the lab Wi-Fi subnet for open ports. Only the
+bait exposes one: its control port, the deliberately open backdoor, while the
+protected board exposes nothing to scan. With both flame sensors clear, the
+operator then uses the bait's password-protected control to report flame
+detected and 45 C for 60 seconds.
+The bait continues sampling its physical sensors, and the protected ESP
+continues sending its independent measurements. The Pi records how the two
+streams diverge, how long the discrepancy lasts and when they recover.
+The operator can reset the override early, or let it expire automatically.
+
+Live monitoring and recorded trials
+-----------------------------------
+The Pi saves its latest assessment, timeline and incident reports locally.
+Its AWS worker publishes the live snapshot to DynamoDB in Mumbai. Users sign
+in through Cognito. The dashboard shows device status, sensor readings, trends,
+alerts and incident history, with downloadable reports.
+
+A user can also upload a CSV or JSON recording. AWS queues the file, the Pi
+evaluates the readings using their recorded timestamps and the same detector,
+and the worker returns the result to the dashboard. This lets an examiner
+replay a trial while the live sensors continue collecting measurements.

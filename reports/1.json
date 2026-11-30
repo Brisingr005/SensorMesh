@@ -1,0 +1,1000 @@
+{
+  "schema_version": 1,
+  "demo_data": true,
+  "readings": [
+    {
+      "timestamp_utc": "2026-11-28T06:05:00.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:00.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:02.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:02.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:04.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:04.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:06.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:06.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:08.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:08.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:10.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:10.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:12.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:12.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:14.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:14.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:16.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:16.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:18.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:18.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:20.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:20.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:22.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:22.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:24.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:24.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:26.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:26.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:28.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:28.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:30.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:30.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:32.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:32.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:34.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:34.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:36.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:36.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:38.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:38.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:40.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:40.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:42.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:42.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:44.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:44.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:46.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:46.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:48.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:48.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:50.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:50.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:52.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:52.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:54.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:54.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:56.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:56.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:58.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:05:58.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:00.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:00.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:02.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:02.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:04.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:04.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:06.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:06.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:08.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:08.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:10.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:10.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:12.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:12.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:14.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:14.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:16.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:16.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:18.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:18.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:20.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:20.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:22.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:22.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:24.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:24.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:26.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:26.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:28.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:28.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:30.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:30.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:32.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:32.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:34.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:34.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:36.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:36.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:38.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:38.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:40.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:40.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:42.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:42.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:44.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:44.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:46.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:46.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:48.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:48.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:50.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:50.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:52.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:52.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:54.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:54.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:56.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:56.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:58.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:06:58.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:00.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:00.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:02.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:02.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:04.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:04.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:06.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:06.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:08.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:08.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:10.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:10.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:12.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:12.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:14.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:14.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:16.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:16.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:18.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:18.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:20.000Z",
+      "device": "secure",
+      "temperature_c": 25.0,
+      "humidity_percent": 60.0,
+      "flame": 0
+    },
+    {
+      "timestamp_utc": "2026-11-28T06:07:20.000Z",
+      "device": "bait",
+      "temperature_c": 25.2,
+      "humidity_percent": 60.5,
+      "flame": 0
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+SENSORMESH | FILE EVALUATION ON RASPBERRY PI OS BULLSEYE
+
+The Windows sender copies and tests a dedicated evaluator in ~/Desktop/SensorMesh/upload-worker/current. The live receiver and MariaDB can run independently. The worker reads the project's detector_rules.json for calibration, uses the timestamps inside each file, and writes its result to the AWS upload job.
+
+1. On Windows, deploy AWS/dashboard/Deploy-AWS.ps1 using your authenticated AWS CLI profile. In AWS/dashboard/deployment-outputs.json, note UploadTable, Region and PiWorkerPolicyArn. Attach that managed policy to the dedicated IAM role or user whose AWS SDK credentials will be used on this Pi. The policy grants Query on the ready index and UpdateItem on the job table. The desktop deployer's credentials and dashboard user's Cognito password are separate identities.
+
+2. In Windows PowerShell, upload and check the evaluator. This example uses the old IP as the already-trusted SSH host key alias for this particular Pi.
+
+cd 'P:\Projects\SensorMesh'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Windows\Send-PiUpload.ps1 -PiAddress 10.209.26.111 -PiUser aakanksh05 -KnownHostAlias 10.81.232.111
+
+3. On the Pi, install the worker dependency and configure the dedicated Pi AWS profile through your institution's normal credential process. For a permitted shared-credentials profile, use the Pi AWS CLI command below. Enter credentials only at its local prompts. Temporary credentials must include their session token in the selected SDK profile and must be renewed at expiry.
+
+sudo apt install -y python3-boto3
+# If using a dedicated IAM user's shared-credentials profile:
+sudo apt install -y awscli
+aws configure --profile sensormesh-pi
+
+4. On the Pi, enter the exact deployment outputs when prompted. These two values are ordinary configuration. This writes a service environment file under your existing project.
+
+cd ~/Desktop/SensorMesh
+mkdir -p -m 700 private
+read -r -p 'UploadTable output: ' table
+read -r -p 'Region output: ' region
+(umask 077; printf 'SENSORMESH_UPLOAD_TABLE=%s\nAWS_DEFAULT_REGION=%s\nAWS_PROFILE=sensormesh-pi\n' "$table" "$region" > private/upload-worker.env)
+mkdir -p ~/.config/systemd/user
+install -m 644 upload-worker/current/sensormesh-upload.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now sensormesh-upload.service
+systemctl --user restart sensormesh-upload.service
+journalctl --user -u sensormesh-upload.service -n 15 --no-pager
+
+To keep your user service active after logout and at boot:
+sudo loginctl enable-linger "$(id -un)"
+
+For an identity supplied through the standard SDK credentials chain without a named profile, omit the AWS_PROFILE line from private/upload-worker.env. Restart the service after changing the rules, replacing a worker release or renewing configuration.
+
+5. In the signed-in AWS dashboard open Upload CSV/JSON, download Example CSV, select it and click Send to Raspberry Pi. A running worker checks every five seconds when idle. An offline worker leaves the job queued for up to 24 hours. The example returns a suspected breach earlier in the recording and NORMAL at the end. You can also download the evaluation JSON.
+
+If a job stays queued, inspect the journal above. AccessDeniedException points to the Pi IAM policy, table or region; missing credentials or an expired token require updating the selected Pi profile. Stop processing with systemctl --user stop sensormesh-upload.service. No inbound Pi port is required.
+
+Dashboard 1.4: reinstall the service unit after transferring the current Pi package. The unit passes --live-root to publish detector readings. Live publishing requires python3-pymysql, the local receiver configuration, and the detector writing alerts/latest_status.json. Completed recordings can be opened using View on dashboard. An offline ESP or Pi cannot be marked fresh by viewing a recording.

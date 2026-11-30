@@ -63,6 +63,20 @@ Resources:
             OriginAccessControlId: !GetAtt OriginAccess.Id
             S3OriginConfig:
               OriginAccessIdentity: ''
+          - Id: upload-api
+            DomainName: !Sub '${UploadApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: upload-api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
+            CachedMethods: [GET, HEAD]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !Ref Headers
         DefaultCacheBehavior:
           TargetOriginId: website
           ViewerProtocolPolicy: redirect-to-https
@@ -140,7 +154,366 @@ Resources:
         AccessToken: minutes
         IdToken: minutes
         RefreshToken: days
+  UploadJobs:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: owner, AttributeType: S}
+        - {AttributeName: job_id, AttributeType: S}
+        - {AttributeName: queue, AttributeType: S}
+        - {AttributeName: ready_at, AttributeType: N}
+      KeySchema:
+        - {AttributeName: owner, KeyType: HASH}
+        - {AttributeName: job_id, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: ready
+          KeySchema:
+            - {AttributeName: queue, KeyType: HASH}
+            - {AttributeName: ready_at, KeyType: RANGE}
+          Projection: {ProjectionType: KEYS_ONLY}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+  PiUploadPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Dedicated SensorMesh Pi upload evaluator
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: dynamodb:Query
+            Resource: !Sub '${UploadJobs.Arn}/index/ready'
+          - Effect: Allow
+            Action: dynamodb:UpdateItem
+            Resource: !GetAtt UploadJobs.Arn
+  UploadApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: dashboard-jobs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:GetItem]
+                Resource: !GetAtt UploadJobs.Arn
+  UploadHandler:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 12
+      MemorySize: 192
+      Role: !GetAtt UploadApiRole.Arn
+      Environment:
+        Variables: {JOBS_TABLE: !Ref UploadJobs}
+      Code:
+        ZipFile: |
+          """Cognito-authorized upload API. The Pi alone writes evaluation results."""
+          import base64
+          import csv
+          from datetime import datetime, timezone
+          import hashlib
+          import io
+          import json
+          import os
+          import re
+          import time
+          import uuid
+          import zlib
+
+          import boto3
+          from botocore.exceptions import ClientError
+
+          table = boto3.resource("dynamodb").Table(os.environ["JOBS_TABLE"])
+          MAX_BYTES = 128 * 1024
+          TTL = 24 * 3600
+
+
+          FIELDS = ('timestamp_utc', 'device', 'temperature_c', 'humidity_percent', 'flame')
+          META = ('record_type','incident_id','started_at','category','affected_device','incident_status','duration_seconds')
+          MAX_FILE = 512 * 1024
+
+
+          def json_rows(obj):
+              if isinstance(obj, dict) and 'readings' not in obj and isinstance(obj.get('incidents'), list):
+                  # Pre-1.2 incident summaries stored samples inside each incident window.
+                  by_key = {}
+                  for incident in obj['incidents']:
+                      for row in json_rows(incident):
+                          key = (row['device'], row['timestamp_utc'])
+                          if key in by_key and by_key[key] != row:
+                              raise ValueError('Overlapping incident windows contain conflicting readings')
+                          by_key[key] = row
+                  yield from by_key.values()
+                  return
+              rows = obj.get('readings') if isinstance(obj, dict) else obj
+              if not isinstance(rows, list):
+                  raise ValueError('Expected a readings array')
+              for r in rows:
+                  if not isinstance(r, dict):
+                      raise ValueError('Invalid JSON reading')
+                  if set(r) == set(FIELDS):
+                      yield r
+                  elif set(r) == {'time', 'secure', 'bait'}:
+                      ts = r['time']
+                      if type(ts) in (int,float):
+                          ts = datetime.fromtimestamp(ts/1000, timezone.utc).isoformat()
+                      for role in ('secure','bait'):
+                          if not isinstance(r[role], dict) or set(r[role]) != set(FIELDS[2:]):
+                              raise ValueError('Invalid paired reading')
+                          yield dict(timestamp_utc=ts,device=role,**r[role])
+                  else:
+                      raise ValueError('Unknown reading fields')
+
+
+          def csv_rows(content):
+              reader = csv.DictReader(io.StringIO(content, newline=''), strict=True)
+              headers = reader.fieldnames or []
+              if set(headers) == {'incident_id','time_utc','category','device','status','duration_seconds'}:
+                  raise ValueError('This older incident summary contains no recorded measurements to evaluate')
+              annotated = sorted(headers) == sorted(FIELDS+META)
+              if not annotated and sorted(headers) != sorted(FIELDS):
+                  raise ValueError('Expected the SensorMesh readings CSV header')
+              for row in reader:
+                  if None in row or any(v is None for v in row.values()):
+                      raise ValueError('CSV row has the wrong number of cells')
+                  if annotated:
+                      if row['record_type'] == 'incident' and not any(row[k] for k in FIELDS):
+                          continue
+                      if row['record_type'] != 'reading':
+                          raise ValueError('Unknown CSV record type')
+                  yield {k:row[k] for k in FIELDS}
+
+
+          def canonical_csv(name, text):
+              text = text.lstrip('\ufeff')
+              rows = csv_rows(text) if name.lower().endswith('.csv') else json_rows(json.loads(text, object_pairs_hook=unique_keys))
+              stream = io.StringIO(newline='')
+              writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator='\n')
+              writer.writeheader()
+              count = 0
+              for row in rows:
+                  count += 1
+                  if count > 1000:
+                      raise ValueError('At most 1,000 device readings per file')
+                  if any(v is not None and type(v) not in (str,float,int,bool) for v in row.values()):
+                      raise ValueError('Reading values must be scalar')
+                  if type(row['flame']) is bool:
+                      row = dict(row, flame=int(row['flame']))
+                  writer.writerow(row)
+              if not count:
+                  raise ValueError('This report contains no recorded measurements to evaluate')
+              normalized = stream.getvalue()
+              if len(normalized.encode()) > MAX_BYTES:
+                  raise ValueError('Measurement data exceeds 128 KiB after normalization')
+              return normalized
+
+
+          def unique_keys(pairs):
+              obj = {}
+              for key, value in pairs:
+                  if key in obj:
+                      raise ValueError('Duplicate JSON field')
+                  obj[key] = value
+              return obj
+
+
+          def replay_rows(blob):
+              # Called after successful Pi validation. Return only the replay measurements.
+              text = zlib.decompress(bytes(blob)).decode('utf-8')
+              rows = []
+              for row in csv_rows(text):
+                  for key in ('temperature_c','humidity_percent'):
+                      value = row[key]
+                      row[key] = None if value == '' else float(value[1:] if value.startswith("'-") else value)
+                  row['flame'] = int(row['flame']) if row['flame'] != '' else None
+                  rows.append(row)
+              return rows
+
+
+          def response(status, body):
+              return {"statusCode": status, "headers": {"content-type": "application/json", "cache-control": "no-store"},
+                      "body": json.dumps(body, allow_nan=False)}
+
+
+          def job_id(value):
+              if not isinstance(value, str):
+                  raise ValueError("Invalid job ID")
+              parsed = uuid.UUID(value)
+              if parsed.version != 4 or str(parsed) != value:
+                  raise ValueError("Invalid job ID")
+              return value
+
+
+          def get(key):
+              return table.get_item(Key=key, ConsistentRead=True,
+                                    ProjectionExpression="job_id,file_name,display_name,#s,expires_at,result_json,digest,replay_blob",
+                                    ExpressionAttributeNames={"#s": "status"}).get("Item")
+
+
+          def view(item):
+              out = {k: item[k] for k in ("job_id", "file_name", "status")}
+              out["expires_at"] = int(item["expires_at"])
+              out["file_name"] = item.get("display_name", item["file_name"])
+              if "result_json" in item:
+                  value = json.loads(item["result_json"])
+                  if item["status"] == "failed":
+                      out["error"] = value["error"]
+                  else:
+                      out["result"] = value
+                      if "replay_blob" in item:
+                          out["result"]["readings"] = replay_rows(item["replay_blob"])
+              return out
+
+
+          def handler(event, context):
+              claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
+              owner = claims.get("sub")
+              if not owner or claims.get("token_use") != "access":
+                  return response(403, {"error": "Dashboard sign-in required"})
+              now = int(time.time())
+              try:
+                  if event["routeKey"] == "GET /api/live":
+                      item = table.get_item(Key={"owner":"sensormesh:pi", "job_id":"live"},
+                                            ConsistentRead=True).get("Item")
+                      live = (json.loads(item["payload_json"]) if item and int(item["expires_at"]) > now else None)
+                      return response(200, {"live":live})
+                  if event["routeKey"] == "GET /api/jobs/{id}":
+                      key = {"owner": owner, "job_id": job_id(event["pathParameters"]["id"])}
+                      item = get(key)
+                      if not item or int(item["expires_at"]) <= now:
+                          return response(404, {"error": "Job not found or expired"})
+                      return response(200, view(item))
+                  if event["routeKey"] != "POST /api/jobs":
+                      return response(404, {"error": "Unknown route"})
+                  raw = event.get("body", "")
+                  if len(raw) > MAX_FILE * 8:
+                      return response(413, {"error": "Upload exceeds 512 KiB"})
+                  if event.get("isBase64Encoded"):
+                      raw = base64.b64decode(raw, validate=True).decode("utf-8")
+                  body = json.loads(raw)
+                  if not isinstance(body, dict) or set(body) != {"job_id", "file_name", "content"}:
+                      raise ValueError("Expected a file and job ID")
+                  name, content = body["file_name"], body["content"]
+                  if (not isinstance(name, str) or not 1 < len(name) <= 120 or
+                          re.search(r"[\\/\x00-\x1f\x7f]", name) or not name.lower().endswith((".csv", ".json"))):
+                      raise ValueError("Choose a CSV or JSON file with a valid name")
+                  if not isinstance(content, str) or not content.strip():
+                      raise ValueError("The file is empty")
+                  encoded = content.encode("utf-8")
+                  if len(encoded) > MAX_FILE:
+                      return response(413, {"error": "Upload exceeds 512 KiB"})
+                  key = {"owner": owner, "job_id": job_id(body["job_id"])}
+                  digest = hashlib.sha256(encoded).hexdigest()
+                  try:
+                      normalized = canonical_csv(name, content)
+                  except (ValueError, csv.Error, TypeError, OverflowError, OSError, RecursionError) as exc:
+                      return response(422, {"error": "Cannot read measurement data: " + str(exc)[:180]})
+                  # Preserve the original display name. Each worker receives standard readings CSV.
+                  item = dict(key, file_name="readings.csv", display_name=name, content=normalized, digest=digest,
+                              replay_blob=zlib.compress(normalized.encode("utf-8")), status="queued",
+                              queue="uploads", ready_at=now, expires_at=now+TTL)
+                  try:
+                      table.put_item(Item=item, ConditionExpression="attribute_not_exists(job_id)")
+                  except ClientError as exc:
+                      if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+                      previous = get(key)
+                      if (not previous or int(previous["expires_at"]) <= now or previous["digest"] != digest
+                              or previous.get("display_name", previous["file_name"]) != name):
+                          return response(409, {"error": "Please select the file again to create a new job"})
+                      return response(200, view(previous))
+                  return response(202, view(item))
+              except (ValueError, TypeError, RecursionError, UnicodeError):
+                  return response(400, {"error": "Invalid file request. Choose a UTF-8 CSV or JSON readings file."})
+              except ClientError:
+                  return response(503, {"error": "Upload service temporarily unavailable"})
+  UploadApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-uploads'
+      ProtocolType: HTTP
+  UploadAuth:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref UploadApi
+      AuthorizerType: JWT
+      Name: dashboard-users
+      IdentitySource: ['$request.header.Authorization']
+      JwtConfiguration:
+        Audience: [!Ref UserPoolClient]
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${UserPool}'
+  UploadIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref UploadApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt UploadHandler.Arn
+      PayloadFormatVersion: '2.0'
+  SubmitUpload:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref UploadApi
+      RouteKey: 'POST /api/jobs'
+      Target: !Sub 'integrations/${UploadIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref UploadAuth
+      AuthorizationScopes: [aws.cognito.signin.user.admin]
+  GetUpload:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref UploadApi
+      RouteKey: 'GET /api/jobs/{id}'
+      Target: !Sub 'integrations/${UploadIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref UploadAuth
+      AuthorizationScopes: [aws.cognito.signin.user.admin]
+  GetLive:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref UploadApi
+      RouteKey: 'GET /api/live'
+      Target: !Sub 'integrations/${UploadIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref UploadAuth
+      AuthorizationScopes: [aws.cognito.signin.user.admin]
+  UploadStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref UploadApi
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+  UploadInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref UploadHandler
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${UploadApi}/*/*/api/jobs*'
+  LiveInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref UploadHandler
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${UploadApi}/*/GET/api/live'
 Outputs:
+  UploadTable:
+    Value: !Ref UploadJobs
+  PiWorkerPolicyArn:
+    Value: !Ref PiUploadPolicy
   WebsiteUrl:
     Value: !Sub 'https://${Distribution.DomainName}'
   BucketName:

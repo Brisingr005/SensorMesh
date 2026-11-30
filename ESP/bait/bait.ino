@@ -1,4 +1,4 @@
-// ESP32 on COM7. DHT22 data -> GPIO15; flame DO -> GPIO2.
+// Bait ESP32 on COM5. DHT22 data -> GPIO15; flame DO -> GPIO2.
 constexpr bool SECURE_NODE = false;
 constexpr char DEVICE_ID[] = "bait-01";
 #include "node.h"

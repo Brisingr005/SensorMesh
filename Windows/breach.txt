@@ -1,0 +1,11 @@
+# SensorMesh breach demo - run top to bottom in an open PowerShell window
+
+# setup
+Set-ExecutionPolicy -Scope Process Bypass -Force
+Set-Location 'P:\Projects\SensorMesh\Windows'
+
+# scan all IPs + common ports, pick a target by number, inject false data
+.\breach.ps1 -Action Breach
+
+# reset early if needed (restore real readings)
+.\breach.ps1 -Action Reset

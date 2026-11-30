@@ -1,0 +1,9 @@
+1.csv / 1.json - Normal operation
+2.csv / 2.json - Both sensors detect flame
+3.csv / 3.json - Bait false alarm followed by recovery
+4.csv / 4.json - Suspected alarm suppression
+5.csv / 5.json - Both temperatures rising with a flame mismatch
+6.csv / 6.json - Brief sensor disagreement
+7.csv / 7.json - Protected ESP stops reporting
+8.csv / 8.json - Both sensors detect flame with a temperature anomaly
+9.csv / 9.json - DHT temperature and humidity read failure

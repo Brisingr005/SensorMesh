@@ -1,59 +1,56 @@
-# SENSORMESH — RASPBERRY PI TERMINAL
-# Run each numbered block when needed; do not paste optional stop commands with startup.
-# Assumes the full setup was completed in /home/aakanksh05/Desktop/SensorMesh.
+SENSORMESH | RASPBERRY PI OS BULLSEYE
 
-# 1. Open the project root.
-cd /home/aakanksh05/Desktop/SensorMesh
+Run each section when needed. Use the Pi's existing project directory and private credentials.
 
-# 2. Start MariaDB if it is not already running.
+1. From Windows PowerShell, send the source ZIP to the Pi. Use the current Pi address if DHCP changed it.
+
+cd 'P:\Projects\SensorMesh\Pi'
+$PiAddress = Read-Host 'Current Pi address'
+$PiLogin = "aakanksh05@$PiAddress"
+ssh.exe $PiLogin 'mkdir -p ~/Desktop/SensorMesh'
+scp.exe .\SensorMesh-Pi.zip ($PiLogin + ':~/Desktop/SensorMesh/')
+
+2. In the Pi terminal, install the code in the existing project. First stop the previous detector if it is running, using Ctrl+C in its terminal. For a background detector use the stop command in section 6. The receiver can keep accepting readings throughout the detector update.
+
+cd ~/Desktop/SensorMesh
+sudo apt install -y python3-pymysql unzip
+unzip -o ./SensorMesh-Pi.zip pi_receiver.py pi_alert_engine.py pi_fuzzy.py test_alert_engine.py test_fuzzy.py README.md PI_START_DEMO.txt
+unzip -n ./SensorMesh-Pi.zip detector_rules.json create_database.sql
+python3 -m unittest -v test_alert_engine test_fuzzy
+
+The second unzip command keeps your existing calibration and schema file. Your current private/receiver_config.json, private/server.crt, private/server.key and MariaDB tables are used as they are.
+
+3. Start MariaDB. If receiver.log already shows both devices and the receiver is running, go to section 4. Otherwise start one receiver.
+
 sudo systemctl start mariadb
-
-# 3. Check that the receiver, detector, configuration and certificates exist.
-ls -l pi_receiver.py pi_alert_engine.py detector_rules.json private/receiver_config.json private/server.crt private/server.key
-
-# 4. Start each service only if the usual command is not already running.
-# If a process was launched with an absolute path or extra options, inspect it first with: pgrep -af 'pi_receiver|pi_alert_engine'
-if pgrep -f '^python3( -u)? pi_receiver\.py$' > /dev/null; then
-    echo "Receiver already running"
+if pgrep -af '[p]i_receiver\.py([[:space:]]|$)' >/dev/null; then
+    echo 'Receiver already running'
 else
-    nohup python3 -u pi_receiver.py >> receiver.log 2>&1 < /dev/null &
+    nohup python3 -u pi_receiver.py >>receiver.log 2>&1 < /dev/null &
 fi
-if pgrep -f '^python3( -u)? pi_alert_engine\.py$' > /dev/null; then
-    echo "Alert engine already running"
-else
-    nohup python3 -u pi_alert_engine.py >> alert_engine.log 2>&1 < /dev/null &
-fi
+tail -n 8 receiver.log
 
-# 5. Allow startup, then inspect both logs for errors and received readings.
-sleep 3
-tail -n 10 receiver.log
-tail -n 10 alert_engine.log
+4. Start one detector from the project directory. Hybrid is the default. Both decisions are saved in each snapshot. Keep the terminal open for foreground operation.
 
-# 6. Confirm the two Python services are still running.
-pgrep -af '^python3( -u)? (pi_receiver|pi_alert_engine)\.py$'
+cd ~/Desktop/SensorMesh
+python3 -u pi_alert_engine.py
 
-# 7. Show current status, readings, freshness and temperature trends.
+For background operation instead of the foreground command:
+nohup python3 -u pi_alert_engine.py >>alert_engine.log 2>&1 < /dev/null &
+
+5. Check results from a second Pi terminal.
+
+cd ~/Desktop/SensorMesh
 python3 -m json.tool alerts/latest_status.json
-
-# 8. Watch incoming data and alerts live; Ctrl+C exits this view without stopping services.
-tail -f receiver.log alert_engine.log
-
-# 9. OPTIONAL: show the newest rows saved in both sensor tables.
-sudo mariadb -e 'SELECT * FROM sensormesh_midsem.secure ORDER BY sno DESC LIMIT 5; SELECT * FROM sensormesh_midsem.bait ORDER BY sno DESC LIMIT 5;'
-
-# 10. OPTIONAL: view the current incident; null means no active incident.
-python3 -m json.tool alerts/active_incident.json
-
-# 11. OPTIONAL: list incident files and daily evidence timelines.
+python3 -c "import json; s=json.load(open('alerts/latest_status.json')); print('Status:',s['status'],'| Fire:',s['fire_alert'],'| Security:',s['security_alert'],'| Fuzzy:',s['integrity']['score'],'| Fixed:',s['baseline']['status']); print(*s['reasons'],sep='\n')"
 ls -lh alerts/
 
-# 12. OPTIONAL: stop the receiver and alert engine when the demonstration is finished.
-pkill -f '^python3( -u)? pi_receiver\.py$'
-pkill -f '^python3( -u)? pi_alert_engine\.py$'
+6. Stop the detector when finished. Use Ctrl+C for foreground operation. For a background detector started with the commands above, stop that program as your own user:
 
-# Nothing here clears the database or incident records.
-# Connect/power both ESPs. READY lines alone do not prove data is arriving.
-# Receiver lines should show both secure and bait with fresh DHT/flame values.
-# If either ESP cannot reach the Pi, check hostname -I; firmware expects 10.81.232.111.
-# BREACH_ALERT is a rule-based suspicion; breach_confirmed remains false.
-# Daily timeline files grow during use; archive them between demonstrations.
+pkill -TERM -u "$(id -u)" -f '^python3( -u)? pi_alert_engine\.py$'
+
+If it was started with a different path or extra options, identify its PID with:
+pgrep -af '[p]i_alert_engine\.py'
+Then send kill -TERM to that PID. The same procedure applies to the receiver when you want to stop reception.
+
+If there is no score, check integrity.state, devices and health_alerts in latest_status.json. Fresh normal readings need at least 15 seconds of paired trend coverage with the defaults. For DATABASE_UNAVAILABLE, check MariaDB and the database user's SELECT rights on both tables. If no rows arrive, check receiver.log and the Pi IP address configured in the ESP firmware.

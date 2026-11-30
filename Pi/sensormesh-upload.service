@@ -1,0 +1,13 @@
+[Unit]
+Description=SensorMesh uploaded readings evaluator
+
+[Service]
+WorkingDirectory=%h/Desktop/SensorMesh/upload-worker/current
+EnvironmentFile=%h/Desktop/SensorMesh/private/upload-worker.env
+ExecStart=/usr/bin/python3 -u %h/Desktop/SensorMesh/upload-worker/current/pi_upload_worker.py --live-root %h/Desktop/SensorMesh --rules %h/Desktop/SensorMesh/detector_rules.json --table ${SENSORMESH_UPLOAD_TABLE} --region ${AWS_DEFAULT_REGION}
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target
