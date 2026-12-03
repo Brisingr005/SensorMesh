@@ -1,5 +1,5 @@
 #pragma once
-// Copied as node.h into each sketch folder. See midsem/README.md for wiring.
+// Copied as node.h into each sketch folder. See README.md for wiring.
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <DHT.h>
@@ -13,7 +13,7 @@
 #include "secrets.h"
 #include "flame_config.h"
 
-class MidsemNode {
+class SensorMeshNode {
  public:
   void begin() {
     Serial.begin(115200);
@@ -141,7 +141,7 @@ class MidsemNode {
   static uint64_t now() { return static_cast<uint64_t>(esp_timer_get_time())/1000; }
 
   static void sampleTask(void* context) {
-    auto* self = static_cast<MidsemNode*>(context);
+    auto* self = static_cast<SensorMeshNode*>(context);
     uint64_t candidateSince = now(), nextDht = now()+2100;
     bool candidate = digitalRead(2) == (FLAME_ACTIVE_LOW ? LOW : HIGH);
     for (;;) {

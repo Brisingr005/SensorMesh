@@ -2,6 +2,6 @@
 constexpr bool SECURE_NODE = false;
 constexpr char DEVICE_ID[] = "bait-01";
 #include "node.h"
-MidsemNode node;
+SensorMeshNode node;
 void setup() { node.begin(); }
 void loop() { node.tick(); }

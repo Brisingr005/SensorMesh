@@ -45,7 +45,7 @@ class FuzzyDetectorTests(unittest.TestCase):
                 self.assertFalse(r['breach_confirmed'])
                 self.assertIsNone(r['attribution']['source_ip'])
 
-    def test_midsem_step_to_45_and_short_transient(self):
+    def test_step_to_45_and_short_transient(self):
         history = sample(duration=70)
         for row in history['bait']:
             if row['timestamp'] >= 1050:

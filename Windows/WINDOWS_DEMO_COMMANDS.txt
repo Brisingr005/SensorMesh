@@ -49,7 +49,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\breach.ps1 -Action Ove
 ssh.exe "aakanksh05@$PiIP" 'python3 -m json.tool ~/Desktop/SensorMesh/alerts/latest_status.json'
 
 # View the latest eight stored rows from each device.
-ssh.exe -t "aakanksh05@$PiIP" 'sudo mariadb --database=sensormesh_midsem --execute="SELECT * FROM bait ORDER BY sno DESC LIMIT 8; SELECT * FROM secure ORDER BY sno DESC LIMIT 8;"'
+ssh.exe -t "aakanksh05@$PiIP" 'sudo mariadb --database=sensormesh --execute="SELECT * FROM bait ORDER BY sno DESC LIMIT 8; SELECT * FROM secure ORDER BY sno DESC LIMIT 8;"'
 
 # Open your live Mumbai dashboard.
 Start-Process 'https://d1zbcmiipymg62.cloudfront.net'

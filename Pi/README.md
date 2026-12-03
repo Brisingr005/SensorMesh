@@ -1,6 +1,6 @@
 # SensorMesh on Raspberry Pi 4B
 
-Run the receiver and detector in `/home/aakanksh05/Desktop/SensorMesh` on Raspberry Pi OS Bullseye. The receiver authenticates each ESP32 and writes its samples to the existing MariaDB database `sensormesh_midsem`. The detector reads the `secure` and `bait` tables and writes local decisions and incident records. See `PI_START_DEMO.txt` for commands.
+Run the receiver and detector in `/home/aakanksh05/Desktop/SensorMesh` on Raspberry Pi OS Bullseye. The receiver authenticates each ESP32 and writes its samples to the existing MariaDB database `sensormesh`. The detector reads the `secure` and `bait` tables and writes local decisions and incident records. See `PI_START_DEMO.txt` for commands.
 
 ## Files and configuration
 

@@ -319,7 +319,7 @@ def read_histories(config, cfg):
     with closing(pymysql.connect(
             unix_socket=config.get('db_socket', '/run/mysqld/mysqld.sock'),
             user=config['db_user'], password=config['db_password'],
-            database='sensormesh_midsem', autocommit=False,
+            database='sensormesh', autocommit=False,
             cursorclass=pymysql.cursors.DictCursor, connect_timeout=5, read_timeout=5, write_timeout=5,
             init_command="SET SESSION time_zone = '+00:00'")) as db:
         with db.cursor() as cursor:

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DESKTOP = Path.home() / "Desktop"
 WORKER = "sensormesh-upload.service"
-DATABASE = "sensormesh_midsem"
+DATABASE = "sensormesh"
 SCRIPTS = {"pi_receiver.py", "pi_alert_engine.py"}
 UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 REPORT = re.compile(rf"(?:(?:latest_status|active_incident|{UUID})\.(?:json|tmp)|timeline-\d{{4}}-\d{{2}}-\d{{2}}\.jsonl)")

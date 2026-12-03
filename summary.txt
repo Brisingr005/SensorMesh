@@ -21,7 +21,7 @@ incoming management requests.
 
 The Pi authenticates each sender, validates the message and checks its sequence
 number. It timestamps accepted samples and stores them in the secure and bait
-tables of the sensormesh_midsem MariaDB database. A disconnected DHT22 can
+tables of the sensormesh MariaDB database. A disconnected DHT22 can
 leave temperature and humidity blank while the board still sends valid flame
 readings. The dashboard can therefore show an online device with a missing
 measurement.

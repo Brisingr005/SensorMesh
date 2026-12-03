@@ -1,8 +1,8 @@
 -- Import through phpMyAdmin. Creates two tables with four columns each.
 -- Existing tables/readings are preserved. pi_receiver.py checks that any
 -- existing tables have exactly this four-column structure before starting.
-CREATE DATABASE IF NOT EXISTS sensormesh_midsem;
-USE sensormesh_midsem;
+CREATE DATABASE IF NOT EXISTS sensormesh;
+USE sensormesh;
 SET SESSION time_zone = '+00:00';
 
 -- COM5 ESP32

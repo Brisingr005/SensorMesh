@@ -157,7 +157,7 @@ unzip -n ./SensorMesh-Pi.zip detector_rules.json create_database.sql
 sudo mariadb < create_database.sql
 ```
 
-The schema creates `sensormesh_midsem.secure` and `sensormesh_midsem.bait`. Both contain `sno`, `time`, `dht` and `flame`. The Pi records UTC receipt time. The DHT column contains temperature and relative humidity together. Flame is `0` for clear, `1` for detected or SQL `NULL` when unavailable. You can inspect these same tables in phpMyAdmin.
+The schema creates `sensormesh.secure` and `sensormesh.bait`. Both contain `sno`, `time`, `dht` and `flame`. The Pi records UTC receipt time. The DHT column contains temperature and relative humidity together. Flame is `0` for clear, `1` for detected or SQL `NULL` when unavailable. You can inspect these same tables in phpMyAdmin.
 
 **Existing installation:** If both boards already send readings successfully, keep your private receiver configuration, certificates and device tokens. Continue to section 5.
 
@@ -168,8 +168,8 @@ From the Pi project directory, open the MariaDB console with `sudo env MYSQL_HIS
 
 ```sql
 CREATE USER 'sensormesh_receiver'@'localhost' IDENTIFIED BY 'REPLACE_WITH_NEW_DB_PASSWORD';
-GRANT SELECT, INSERT ON sensormesh_midsem.secure TO 'sensormesh_receiver'@'localhost';
-GRANT SELECT, INSERT ON sensormesh_midsem.bait TO 'sensormesh_receiver'@'localhost';
+GRANT SELECT, INSERT ON sensormesh.secure TO 'sensormesh_receiver'@'localhost';
+GRANT SELECT, INSERT ON sensormesh.bait TO 'sensormesh_receiver'@'localhost';
 EXIT;
 ```
 
@@ -260,7 +260,7 @@ python3 -u pi_alert_engine.py --mode hybrid
 
 ```bash
 cd ~/Desktop/SensorMesh
-sudo mariadb sensormesh_midsem -e "SET time_zone='+00:00'; SELECT * FROM secure ORDER BY sno DESC LIMIT 3; SELECT * FROM bait ORDER BY sno DESC LIMIT 3;"
+sudo mariadb sensormesh -e "SET time_zone='+00:00'; SELECT * FROM secure ORDER BY sno DESC LIMIT 3; SELECT * FROM bait ORDER BY sno DESC LIMIT 3;"
 python3 -m json.tool alerts/latest_status.json
 ```
 

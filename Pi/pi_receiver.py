@@ -67,7 +67,7 @@ class Store:
         return pymysql.connect(
             unix_socket=self.config.get("db_socket", "/run/mysqld/mysqld.sock"),
             user=self.config["db_user"], password=self.config["db_password"],
-            database="sensormesh_midsem", charset="utf8mb4", autocommit=True,
+            database="sensormesh", charset="utf8mb4", autocommit=True,
             connect_timeout=5, read_timeout=5, write_timeout=5,
             init_command="SET SESSION time_zone = '+00:00'",
         )
