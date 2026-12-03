@@ -446,7 +446,6 @@ if ($Action -eq 'Breach') {
         try {
             $now = Invoke-RestMethod -Uri "http://$targetIP/api/sensor" -TimeoutSec 3 -MaximumRedirection 0
             Write-Host ("  Reported now : flame={0}  temperature_c={1} C" -f $now.flame, $now.temperature_c)
-            Write-Host ("  Real sensor  : flame={0}  temperature_c={1} C (unchanged - the lie is only in what it reports)" -f $now.sensor_flame_diagnostic, $now.sensor_temperature_c_diagnostic)
         } catch { }
         Write-Host "It reverts automatically after $TtlSeconds s, or run: .\breach.ps1 -Action Reset -BaitIP $targetIP" -ForegroundColor DarkGray
     } else {
